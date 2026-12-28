@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4eee5"><meta name="description" content="A gentle journal of where your time goes.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Time Journal</title>
+<style>
+:root{--bg:#f4eee5;--paper:#fffaf2;--paper2:#eee3d5;--ink:#514235;--muted:#907e6c;--line:#e5d8c8;--clay:#b87960;--rose:#c99a89;--tan:#c4a987;--brown:#8d725c;--shadow:0 8px 24px #705b4610}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Avenir Next",Avenir,system-ui,sans-serif}
+header{padding:calc(22px + env(safe-area-inset-top)) 20px 18px;max-width:760px;margin:auto}
+.brand{font-family:Georgia,serif;font-size:32px;letter-spacing:-.7px;margin:0}.tagline{color:var(--muted);margin:5px 0 0;font-size:13px}
+main{max-width:760px;margin:auto;padding:0 16px 110px}
+.tabs{display:flex;gap:8px;padding:5px;background:#e9dfd2;border-radius:16px;margin:0 0 18px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:12px;font:600 13px inherit}
+.tabs button.active{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+h2{font:22px Georgia,serif;margin:20px 0 12px}h3{font:18px Georgia,serif;margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+.total{font:32px Georgia,serif;margin:6px 0 2px}.sub{font-size:12px;color:var(--muted)}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cat{border:1px solid var(--line);background:#fffdf8;border-radius:15px;padding:13px 10px;text-align:left;color:var(--ink);min-height:70px;display:flex;gap:10px;align-items:center;font:600 14px inherit}
+.cat.selected{border:2px solid var(--clay);background:#f8eee7;padding:12px 9px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--tan)}
+form{display:grid;gap:11px}label{display:grid;gap:6px;font-size:12px;color:var(--muted);font-weight:650}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;color:var(--ink);font:16px inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick{display:flex;gap:7px;flex-wrap:wrap}.quick button,.secondary{border:1px solid var(--line);background:#f5eee5;color:var(--ink);padding:8px 12px;border-radius:999px;font:600 12px inherit}
+.primary{border:0;background:var(--clay);color:white;padding:13px 16px;border-radius:13px;font:700 14px inherit;width:100%}
+.entry{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0;padding-bottom:0}.entry .info{flex:1;min-width:0}.entry strong{display:block;font-size:14px}.entry small{color:var(--muted);font-size:11px}.duration{font-weight:700;font-size:14px;white-space:nowrap}.edit{border:0;background:transparent;color:var(--muted);padding:7px}
+.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:25px 10px;font-size:13px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7f0e7;border-radius:14px;padding:13px}.stat b{display:block;font:22px Georgia,serif;margin-top:5px}
+.chart-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.pie{width:170px;height:170px;flex:none}.legend{display:grid;gap:8px;font-size:12px}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:10px;height:10px;border-radius:50%}
+.manage-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.manage-row input{flex:1;min-width:0}.manage-row button{border:0;background:transparent;color:var(--muted);padding:8px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+@media(min-width:600px){.category-grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><h1 class="brand">Time Journal</h1><p class="tagline">A little record of where your days go.</p></header>
+<main>
+<nav class="tabs"><button class="active" data-tab="today">Today</button><button data-tab="insights">Insights</button><button data-tab="categories">Categories</button></nav>
+<section id="today">
+<div class="card"><div class="eyebrow">Today so far</div><div class="total" id="todayTotal">0m</div><div class="sub" id="todayCount">No entries yet. Every little bit counts.</div></div>
+<h2>What have you been doing?</h2>
+<div class="category-grid" id="categoryGrid"></div>
+<div class="card" style="margin-top:14px">
+<h3 id="formHeading">Add time</h3>
+<form id="entryForm">
+<label>Category<select id="categorySelect" required></select></label>
+<div class="row"><label>How many minutes?<input id="minutes" type="number" min="1" max="1440" step="1" placeholder="e.g. 30" required></label><label>When did it happen?<input id="entryTime" type="time" required></label></div>
+<div class="quick" id="quickButtons"></div>
+<label>Date<input id="entryDate" type="date" required></label>
+<button class="primary" id="saveEntry">Save entry</button><button type="button" class="secondary hidden" id="cancelEdit">Cancel edit</button>
+</form><p class="note">No timer needed. Add a block whenever you remember it.</p>
+</div>
+<h2>Today's activity</h2><div class="card" id="entryList"><div class="empty">Your entries will appear here in the order you add them.</div></div>
+</section>
+<section id="insights" class="hidden">
+<h2>Your time, at a glance</h2><div class="card">
+<label>View<select id="period"><option value="day">Today</option><option value="week">This week</option><option value="month">This month</option></select></label>
+<div class="total" id="periodTotal">0m</div><div class="sub" id="periodLabel">Time logged in this period</div>
+<div class="chart-wrap" style="margin-top:16px"><svg class="pie" id="pie" viewBox="0 0 200 200" role="img" aria-label="Time by category"></svg><div class="legend" id="legend"></div></div>
+</div><div class="card"><h3>Category breakdown</h3><div id="breakdown" class="empty">Log some time to see your patterns.</div></div>
+</section>
+<section id="categories" class="hidden">
+<h2>Make it yours</h2><div class="card"><h3>Manage categories</h3><p class="note">Add categories whenever you think of them. Changes here won't erase your past entries.</p><div id="manageList"></div>
+<form id="newCategory" style="margin-top:15px"><label>New category<input id="newCategoryName" maxlength="35" placeholder="e.g. Cooking" required></label><button class="primary">Add category</button></form></div>
+</section>
+</main>
+<script>
+const DEFAULTS=['Social media','Time with kids','Phone','Cleaning','Personal time','Leisure / TV','Getting ready'];
+const COLORS=['#b87960','#c99a89','#c4a987','#8d725c','#d8b8a3','#a98b78','#e0c9ad','#9d7765','#c7a0a0','#76665a'];
+const $=id=>document.getElementById(id);
+let categories=JSON.parse(localStorage.getItem('tj_categories')||'null')||DEFAULTS.map((name,i)=>({name,hidden:false,color:COLORS[i%COLORS.length]}));
+let entries=JSON.parse(localStorage.getItem('tj_entries')||'[]'), selected=categories[0]?.name||'', editing=null;
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const nowTime=()=>{let d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const save=()=>{localStorage.setItem('tj_categories',JSON.stringify(categories));localStorage.setItem('tj_entries',JSON.stringify(entries));};
+const mins=n=>{n=Number(n)||0;let h=Math.floor(n/60),m=n%60;return h?`${h}h ${m?m+'m':''}`.trim():`${m}m`};
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderCats(){let active=categories.filter(c=>!c.hidden);$('categoryGrid').innerHTML=active.map(c=>`<button class="cat ${selected===c.name?'selected':''}" data-cat="${safe(c.name)}"><i class="dot" style="background:${c.color}"></i>${safe(c.name)}</button>`).join('');$('categorySelect').innerHTML=active.map(c=>`<option ${selected===c.name?'selected':''}>${safe(c.name)}</option>`).join('');$('manageList').innerHTML=categories.map((c,i)=>`<div class="manage-row"><i class="dot" style="background:${c.color}"></i><input aria-label="Category name" data-rename="${i}" value="${safe(c.name)}"><button data-hide="${i}">${c.hidden?'Show':'Hide'}</button><button data-del="${i}" aria-label="Delete category">×</button></div>`).join('');}
+function renderEntries(){let todays=entries.filter(e=>e.date===today());$('todayTotal').textContent=mins(todays.reduce((s,e)=>s+e.minutes,0));$('todayCount').textContent=`${todays.length} ${todays.length===1?'entry':'entries'} logged today`;let sorted=[...todays].sort((a,b)=>(b.created||'').localeCompare(a.created||''));$('entryList').innerHTML=sorted.length?sorted.map(e=>`<div class="entry"><i class="dot" style="background:${categories.find(c=>c.name===e.category)?.color||'#b9a18b'}"></i><div class="info"><strong>${safe(e.category)}</strong><small>${safe(e.time)} · ${safe(e.date)}</small></div><span class="duration">${mins(e.minutes)}</span><button class="edit" data-edit="${e.id}" aria-label="Edit entry">✎</button></div>`).join(''):'<div class="empty">Your entries will appear here. Start with one small block of time.</div>';}
+function renderInsights(){let p=$('period').value,d=new Date(),start=new Date(d);if(p==='week'){let day=(d.getDay()+6)%7;start.setDate(d.getDate()-day)}if(p==='month')start.setDate(1);let from=`${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-${String(start.getDate()).padStart(2,'0')}`;let data=entries.filter(e=>p==='day'?e.date===today():e.date>=from&&e.date<=today());let map={};data.forEach(e=>map[e.category]=(map[e.category]||0)+e.minutes);let total=Object.values(map).reduce((a,b)=>a+b,0);$('periodTotal').textContent=mins(total);$('periodLabel').textContent=p==='day'?'Time logged today':p==='week'?'Time logged this week':'Time logged this month';let svg=$('pie');svg.innerHTML='';let legend=Object.entries(map).sort((a,b)=>b[1]-a[1]);if(!total){svg.innerHTML='<circle cx="100" cy="100" r="76" fill="#eadfD2"/><text x="100" y="105" text-anchor="middle" fill="#907e6c" font-size="12">No data yet</text>'}else{let angle=-Math.PI/2;legend.forEach(([name,value],i)=>{let next=angle+value/total*Math.PI*2,x1=100+80*Math.cos(angle),y1=100+80*Math.sin(angle),x2=100+80*Math.cos(next),y2=100+80*Math.sin(next),large=next-angle>Math.PI?1:0;let path=legend.length===1?'':'M100 100 L'+x1+' '+y1+' A80 80 0 '+large+' 1 '+x2+' '+y2+' Z';if(legend.length===1){let c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',100);c.setAttribute('cy',100);c.setAttribute('r',80);c.setAttribute('fill',colorFor(name));svg.append(c)}else{let el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',path);el.setAttribute('fill',colorFor(name));svg.append(el)}angle=next;});}
+$('legend').innerHTML=legend.map(([n,v])=>`<span><i style="background:${colorFor(n)}"></i>${safe(n)} · ${Math.round(v/Math.max(total,1)*100)}%</span>`).join('')||'Log time to see categories.';$('breakdown').innerHTML=legend.length?legend.map(([n,v])=>`<div class="entry"><div class="info"><strong>${safe(n)}</strong><small>${Math.round(v/total*100)}% of logged time</small></div><b>${mins(v)}</b></div>`).join(''):'Log some time to see your patterns.';}
+function colorFor(n){return categories.find(c=>c.name===n)?.color||'#b9a18b'}
+function refresh(){renderCats();renderEntries();renderInsights();}
+function resetForm(){editing=null;$('formHeading').textContent='Add time';$('saveEntry').textContent='Save entry';$('cancelEdit').classList.add('hidden');$('minutes').value='';$('entryDate').value=today();$('entryTime').value=nowTime();}
+$('categoryGrid').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(b){selected=b.dataset.cat;$('categorySelect').value=selected;renderCats()}});
+$('categorySelect').addEventListener('change',e=>{selected=e.target.value;renderCats()});
+$('quickButtons').innerHTML=[5,10,15,30,60].map(n=>`<button type="button" data-min="${n}">${n}m</button>`).join('');
+$('quickButtons').addEventListener('click',e=>{let b=e.target.closest('[data-min]');if(b)$('minutes').value=b.dataset.min});
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();let item={id:editing||String(Date.now()),category:$('categorySelect').value,minutes:Number($('minutes').value),date:$('entryDate').value,time:$('entryTime').value,created:new Date().toISOString()};if(!item.minutes||item.minutes<1||item.minutes>1440)return;if(editing){let old=entries.find(x=>x.id===editing);item.created=old?.created||item.created;entries=entries.map(x=>x.id===editing?item:x)}else entries.push(item);selected=item.category;save();resetForm();refresh();});
+$('cancelEdit').addEventListener('click',resetForm);
+$('entryList').addEventListener('click',e=>{let b=e.target.closest('[data-edit]');if(!b)return;let item=entries.find(x=>x.id===b.dataset.edit);if(!item)return;editing=item.id;selected=item.category;$('formHeading').textContent='Edit entry';$('saveEntry').textContent='Save changes';$('cancelEdit').classList.remove('hidden');$('categorySelect').value=item.category;$('minutes').value=item.minutes;$('entryDate').value=item.date;$('entryTime').value=item.time;renderCats();window.scrollTo({top:0,behavior:'smooth'});});
+$('period').addEventListener('change',renderInsights);
+document.querySelector('.tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));['today','insights','categories'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='insights')renderInsights()});
+$('newCategory').addEventListener('submit',e=>{e.preventDefault();let name=$('newCategoryName').value.trim();if(!name||categories.some(c=>c.name.toLowerCase()===name.toLowerCase()))return;categories.push({name,hidden:false,color:COLORS[categories.length%COLORS.length]});selected=name;$('newCategoryName').value='';save();refresh()});
+$('manageList').addEventListener('change',e=>{let i=e.target.dataset.rename;if(i===undefined)return;let name=e.target.value.trim();if(!name||categories.some((c,j)=>j!==Number(i)&&c.name.toLowerCase()===name.toLowerCase())){refresh();return}let old=categories[i].name;categories[i].name=name;entries.forEach(x=>{if(x.category===old)x.category=name});if(selected===old)selected=name;save();refresh()});
+$('manageList').addEventListener('click',e=>{let h=e.target.closest('[data-hide]'),d=e.target.closest('[data-del]');if(h){let c=categories[Number(h.dataset.hide)];c.hidden=!c.hidden;if(c.hidden&&selected===c.name)selected=categories.find(x=>!x.hidden)?.name||'';save();refresh()}if(d){let i=Number(d.dataset.del),name=categories[i].name;if(!confirm(`Delete "${name}"? Existing entries will stay in your history.`))return;categories.splice(i,1);if(selected===name)selected=categories.find(x=>!x.hidden)?.name||'';save();refresh()}});
+$('entryDate').value=today();$('entryTime').value=nowTime();refresh();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
